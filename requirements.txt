@@ -3,13 +3,12 @@ Flask-Login
 Flask-SQLAlchemy
 Flask-Migrate
 gunicorn
-psycopg2-binary
+psycopg[binary]
 pandas
 openpyxl
 werkzeug
 flask_sqlalchemy
 Flask-Migrate
-psycopg2-binary
 pandas
 openpyxl
 gunicorn
