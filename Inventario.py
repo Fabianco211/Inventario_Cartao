@@ -173,39 +173,39 @@ def logout():
 def dashboard():
     mes = request.args.get('mes') or datetime.now().strftime('%Y-%m')
 
-def get_counts(planta):
-
-    ultima_movimentacao = db.session.query(
-        HistoricoInventario.numero,
-        func.max(HistoricoInventario.id).label('ultimo_id')
-    ).filter(
-        HistoricoInventario.planta == planta,
-        HistoricoInventario.mes == mes
-    ).group_by(
-        HistoricoInventario.numero
-    ).subquery()
-
-    registros = db.session.query(
-        HistoricoInventario
-    ).join(
-        ultima_movimentacao,
-        HistoricoInventario.id == ultima_movimentacao.c.ultimo_id
-    ).all()
-
-    ok = sum(
-        1 for r in registros
-        if r.status == "OK"
-    )
-
-    nao = sum(
-        1 for r in registros
-        if r.status in (
-            "Não encontrado",
-            "Cartão não localizado no dia"
+    def get_counts(planta):
+    
+        ultima_movimentacao = db.session.query(
+            HistoricoInventario.numero,
+            func.max(HistoricoInventario.id).label('ultimo_id')
+        ).filter(
+            HistoricoInventario.planta == planta,
+            HistoricoInventario.mes == mes
+        ).group_by(
+            HistoricoInventario.numero
+        ).subquery()
+    
+        registros = db.session.query(
+            HistoricoInventario
+        ).join(
+            ultima_movimentacao,
+            HistoricoInventario.id == ultima_movimentacao.c.ultimo_id
+        ).all()
+    
+        ok = sum(
+            1 for r in registros
+            if r.status == "OK"
         )
-    )
-
-    return ok, nao
+    
+        nao = sum(
+            1 for r in registros
+            if r.status in (
+                "Não encontrado",
+                "Cartão não localizado no dia"
+            )
+        )
+    
+        return ok, nao
 
     ok1412, nao1412 = get_counts('1412')
     ok1420, nao1420 = get_counts('1420')
