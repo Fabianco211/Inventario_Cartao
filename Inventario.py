@@ -171,17 +171,46 @@ def logout():
 @app.route('/', methods=['GET'])
 @login_required
 def dashboard():
+
     mes = request.args.get('mes') or datetime.now().strftime('%Y-%m')
 
     def get_counts(planta):
-    
-        historico = HistoricoInventario.query.filter(
-            HistoricoInventario.planta == planta,
-            HistoricoInventario.mes == mes
-        ).all()
-    
-        return len(historico), 0
 
+        historico = (
+            HistoricoInventario.query.filter(
+                HistoricoInventario.planta == planta,
+                HistoricoInventario.mes == mes
+            )
+            .order_by(HistoricoInventario.id.desc())
+            .all()
+        )
+
+        ultimos = {}
+
+        for h in historico:
+
+            numero = str(h.numero).strip()
+
+            # Mantém apenas o registro mais recente do cartão
+            if numero not in ultimos:
+                ultimos[numero] = h.status
+
+        ok = sum(
+            1
+            for status in ultimos.values()
+            if status == 'OK'
+        )
+
+        nao = sum(
+            1
+            for status in ultimos.values()
+            if status in (
+                'Não encontrado',
+                'Cartão não localizado no dia'
+            )
+        )
+
+        return ok, nao
 
     ok1412, nao1412 = get_counts('1412')
     ok1420, nao1420 = get_counts('1420')
@@ -194,10 +223,18 @@ def dashboard():
     return render_template(
         'dashboard.html',
         mes=mes,
-        dados={'1412': {'ok': ok1412, 'nao': nao1412}, '1420': {'ok': ok1420, 'nao': nao1420}},
+        dados={
+            '1412': {
+                'ok': ok1412,
+                'nao': nao1412
+            },
+            '1420': {
+                'ok': ok1420,
+                'nao': nao1420
+            }
+        },
         inv_qtd=inv_qtd
-        )
-
+    )
 
 # ---------------- Inventário ----------------
 @app.route('/inventario', methods=['GET', 'POST'])
