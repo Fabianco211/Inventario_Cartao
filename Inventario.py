@@ -178,42 +178,9 @@ def dashboard():
         historico = HistoricoInventario.query.filter(
             HistoricoInventario.planta == planta,
             HistoricoInventario.mes == mes
-        ).order_by(
-            HistoricoInventario.id.desc()
         ).all()
     
-        ultimos = {}
-    
-        for h in historico:
-    
-            numero = str(h.numero).strip().replace(".0", "")
-    
-            if numero not in ultimos:
-                ultimos[numero] = h.status
-    
-        print(f"PLANTA {planta}")
-        print(f"CARTÕES ÚNICOS: {len(ultimos)}")
-    
-        for numero, status in ultimos.items():
-            print(numero, status)
-    
-        ok = sum(
-            1 for status in ultimos.values()
-            if status == "OK"
-        )
-    
-        nao = sum(
-            1 for status in ultimos.values()
-            if status in (
-                "Não encontrado",
-                "Cartão não localizado no dia"
-            )
-        )
-    
-        print("OK =", ok)
-        print("NAO =", nao)
-    
-        return ok, nao
+        return len(historico), 0
 
 
     ok1412, nao1412 = get_counts('1412')
