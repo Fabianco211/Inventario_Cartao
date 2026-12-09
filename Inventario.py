@@ -175,31 +175,28 @@ def dashboard():
 
     def get_counts(planta):
     
-        ultima_movimentacao = db.session.query(
-            HistoricoInventario.numero,
-            func.max(HistoricoInventario.id).label('ultimo_id')
-        ).filter(
+        registros = HistoricoInventario.query.filter(
             HistoricoInventario.planta == planta,
             HistoricoInventario.mes == mes
-        ).group_by(
-            HistoricoInventario.numero
-        ).subquery()
-    
-        registros = db.session.query(
-            HistoricoInventario
-        ).join(
-            ultima_movimentacao,
-            HistoricoInventario.id == ultima_movimentacao.c.ultimo_id
+        ).order_by(
+            HistoricoInventario.numero,
+            HistoricoInventario.id.desc()
         ).all()
     
+        status_finais = {}
+    
+        for registro in registros:
+            if registro.numero not in status_finais:
+                status_finais[registro.numero] = registro.status
+    
         ok = sum(
-            1 for r in registros
-            if r.status == "OK"
+            1 for status in status_finais.values()
+            if status == "OK"
         )
     
         nao = sum(
-            1 for r in registros
-            if r.status in (
+            1 for status in status_finais.values()
+            if status in (
                 "Não encontrado",
                 "Cartão não localizado no dia"
             )
