@@ -1,6 +1,5 @@
 Flask
 Flask-Login
-<<<<<<< HEAD
 Flask-SQLAlchemy
 Flask-Migrate
 gunicorn
