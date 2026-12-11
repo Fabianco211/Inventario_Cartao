@@ -422,50 +422,74 @@ def cadastro_cartoes():
                     
             return redirect(url_for('cadastro_cartoes'))
 
-    # -----------------------------------------
+        # -----------------------------------------
     # INDICADORES GSCS X INVENTÁRIO
     # -----------------------------------------
 
     planta_atual = session.get('planta')
 
-    # Cartões cadastrados na planta do usuário
+    # Função para padronizar números dos cartões
+    def normalizar_cartao(numero):
+
+        if numero is None:
+            return ""
+
+        numero = str(numero).strip()
+
+        # Remove zeros à esquerda
+        numero = numero.lstrip('0')
+
+        # Caso o número seja composto somente por zeros
+        if not numero:
+            return "0"
+
+        return numero
+
+    # -----------------------------------------
+    # CARTÕES CADASTRADOS NO INVENTÁRIO
+    # -----------------------------------------
+
     cartoes = Cartao.query.filter_by(
         planta=planta_atual
     ).order_by(
         Cartao.numero
     ).all()
 
-    # Identificação dos cartões únicos do Inventário
     inventario_set = {
-        str(c.numero).strip()
+        normalizar_cartao(c.numero)
         for c in cartoes
-        if c.numero is not None and str(c.numero).strip()
+        if c.numero is not None
+        and str(c.numero).strip()
     }
 
-    # Quantidade de cartões únicos cadastrados
     total_inventario = len(inventario_set)
 
-    # Cartões ativos importados do GSCS
+    # -----------------------------------------
+    # CARTÕES ATIVOS NO GSCS
+    # -----------------------------------------
+
     cartoes_gscs = CartaoGSCS.query.filter_by(
         status='Ativo'
     ).all()
 
-    # Identificação dos cartões únicos do GSCS
     gscs_set = {
-        str(c.numero).strip()
+        normalizar_cartao(c.numero)
         for c in cartoes_gscs
-        if c.numero is not None and str(c.numero).strip()
+        if c.numero is not None
+        and str(c.numero).strip()
     }
 
-    # Quantidade de cartões ativos no GSCS
     total_gscs = len(gscs_set)
 
-    # Cartões ativos no GSCS ausentes no Inventário
+    # -----------------------------------------
+    # COMPARAÇÃO GSCS X INVENTÁRIO
+    # -----------------------------------------
+
     faltantes = sorted(
-        gscs_set - inventario_set
+        gscs_set - inventario_set,
+        key=lambda x: int(x) if x.isdigit() else x
     )
 
-    # Quantidade de cartões faltantes
     diferenca = len(faltantes)
 
     # -----------------------------------------
