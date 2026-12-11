@@ -39,6 +39,7 @@ db = SQLAlchemy(app)
 migrate = Migrate(app, db)
 
 
+
 # ---------------- Models ----------------
 class Inventario(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -63,6 +64,13 @@ class Cartao(db.Model):
     ultimo_inventario = db.Column(db.String(50))
     usuario_inventario = db.Column(db.String(100))
     planta = db.Column(db.String(50))
+
+class CartaoGSCS(db.Model):
+    __tablename__ = 'cartao_gscs'
+    id = db.Column(db.Integer, primary_key=True)
+    numero = db.Column(db.String(100), nullable=False, unique=True)
+    status = db.Column(db.String(50))
+    data_importacao = db.Column(db.String(50))
 
 class HistoricoInventario(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -624,6 +632,28 @@ def alterar_senha():
         return redirect(url_for('dashboard'))
 
     return render_template('alterar_senha.html')
+
+@app.route('/api/importar-gscs', methods=['POST'])
+def importar_gscs():
+    dados = request.get_json()
+    if not dados:
+        return {"erro": "Nenhum dado recebido"}, 400
+    CartaoGSCS.query.delete()
+    agora = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    for item in dados:
+        numero = str(item.get('Cartao', '')).strip()
+        if numero:
+            novo = CartaoGSCS(
+                numero=numero,
+                status='Ativo',
+                data_importacao=agora
+            )
+            db.session.add(novo)
+    db.session.commit()
+    return {
+        "sucesso": True,
+        "registros": len(dados)
+    }
 
 if __name__ == '__main__':
     app.run()
