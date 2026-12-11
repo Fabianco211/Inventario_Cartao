@@ -422,43 +422,65 @@ def cadastro_cartoes():
                     
             return redirect(url_for('cadastro_cartoes'))
 
-    # Indicadores GSCS
+    # -----------------------------------------
+    # INDICADORES GSCS X INVENTÁRIO
+    # -----------------------------------------
 
-total_inventario = Cartao.query.filter_by(
-    planta=session.get('planta')
-).count()
+    planta_atual = session.get('planta')
 
-total_gscs = CartaoGSCS.query.count()
-
-inventario_set = {
-    str(c.numero).strip()
-    for c in Cartao.query.filter_by(
-        planta=session.get('planta')
+    # Cartões cadastrados na planta do usuário
+    cartoes = Cartao.query.filter_by(
+        planta=planta_atual
+    ).order_by(
+        Cartao.numero
     ).all()
-}
 
-faltantes = []
+    # Identificação dos cartões únicos do Inventário
+    inventario_set = {
+        str(c.numero).strip()
+        for c in cartoes
+        if c.numero is not None and str(c.numero).strip()
+    }
 
-for cartao in CartaoGSCS.query.all():
+    # Quantidade de cartões únicos cadastrados
+    total_inventario = len(inventario_set)
 
-    numero = str(cartao.numero).strip()
+    # Cartões ativos importados do GSCS
+    cartoes_gscs = CartaoGSCS.query.filter_by(
+        status='Ativo'
+    ).all()
 
-    if numero not in inventario_set:
-        faltantes.append(numero)
+    # Identificação dos cartões únicos do GSCS
+    gscs_set = {
+        str(c.numero).strip()
+        for c in cartoes_gscs
+        if c.numero is not None and str(c.numero).strip()
+    }
 
-faltantes.sort()
+    # Quantidade de cartões ativos no GSCS
+    total_gscs = len(gscs_set)
 
-diferenca = len(faltantes)
-    # GET
-    cartoes = Cartao.query.filter_by(planta=session.get('planta')).order_by(Cartao.numero).all()
+    # Cartões ativos no GSCS ausentes no Inventário
+    faltantes = sorted(
+        gscs_set - inventario_set
+    )
+
+    # Quantidade de cartões faltantes
+    diferenca = len(faltantes)
+
+    # -----------------------------------------
+    # ENVIO DOS DADOS PARA O HTML
+    # -----------------------------------------
+
     return render_template(
-    'cadastro_cartoes.html',
-    cartoes=cartoes,
-    total_inventario=total_inventario,
-    total_gscs=total_gscs,
-    diferenca=diferenca,
-    faltantes=faltantes
-)
+        'cadastro_cartoes.html',
+        cartoes=cartoes,
+        total_inventario=total_inventario,
+        total_gscs=total_gscs,
+        diferenca=diferenca,
+        faltantes=faltantes
+    )
+
 
 # ---------------- Histórico ----------------
 @app.route('/historico', methods=['GET'])
