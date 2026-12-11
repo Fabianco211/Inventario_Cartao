@@ -422,9 +422,43 @@ def cadastro_cartoes():
                     
             return redirect(url_for('cadastro_cartoes'))
 
+    # Indicadores GSCS
+
+total_inventario = Cartao.query.filter_by(
+    planta=session.get('planta')
+).count()
+
+total_gscs = CartaoGSCS.query.count()
+
+inventario_set = {
+    str(c.numero).strip()
+    for c in Cartao.query.filter_by(
+        planta=session.get('planta')
+    ).all()
+}
+
+faltantes = []
+
+for cartao in CartaoGSCS.query.all():
+
+    numero = str(cartao.numero).strip()
+
+    if numero not in inventario_set:
+        faltantes.append(numero)
+
+faltantes.sort()
+
+diferenca = len(faltantes)
     # GET
     cartoes = Cartao.query.filter_by(planta=session.get('planta')).order_by(Cartao.numero).all()
-    return render_template('cadastro_cartoes.html', cartoes=cartoes)
+    return render_template(
+    'cadastro_cartoes.html',
+    cartoes=cartoes,
+    total_inventario=total_inventario,
+    total_gscs=total_gscs,
+    diferenca=diferenca,
+    faltantes=faltantes
+)
 
 # ---------------- Histórico ----------------
 @app.route('/historico', methods=['GET'])
