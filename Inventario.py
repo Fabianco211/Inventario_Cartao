@@ -641,7 +641,9 @@ def importar_gscs():
     CartaoGSCS.query.delete()
     agora = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     for item in dados:
-        numero = str(item.get('Cartao', '')).strip()
+        numero = str(
+            item.get('Cartao', '')
+        ).strip()
         if numero:
             novo = CartaoGSCS(
                 numero=numero,
