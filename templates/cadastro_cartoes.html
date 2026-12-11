@@ -1,253 +1,647 @@
 <!DOCTYPE html>
-<html lang='pt-BR'>
+<html lang="pt-BR">
 
 <head>
-    <meta charset='utf-8'>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Cadastro de Cartões</title>
-    <!-- INDICADORES GSCS X INVENTÁRIO -->
 
-<style>
-    .resumo-gscs {
-        display: flex;
-        gap: 15px;
-        flex-wrap: wrap;
-        margin: 20px 0;
-    }
+    <link rel="stylesheet" href="/static/css/style.css">
 
-    .indicador-gscs {
-        flex: 1 1 200px;
-        padding: 20px;
-        border-radius: 10px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        text-align: center;
-    }
-
-    .indicador-gscs h3 {
-        font-size: 15px;
-        margin-bottom: 12px;
-        color: #334155;
-    }
-
-    .indicador-gscs .numero {
-        font-size: 32px;
-        font-weight: bold;
-        color: #2563eb;
-    }
-
-    .indicador-gscs.alerta {
-        background: #fff1f2;
-        border-color: #fda4af;
-    }
-
-    .indicador-gscs.alerta .numero {
-        color: #dc2626;
-    }
-
-    .tabela-divergencias {
-        margin-top: 20px;
-        padding: 15px;
-        border: 1px solid #fbbf24;
-        border-radius: 8px;
-        background: #fffbeb;
-    }
-
-    .tabela-divergencias h3 {
-        color: #92400e;
-    }
-</style>
-
-<div class="resumo-gscs">
-
-    <div class="indicador-gscs">
-        <h3>Cartões Cadastrados no Inventário</h3>
-        <div class="numero">
-            {{ total_inventario }}
-        </div>
-    </div>
-
-    <div class="indicador-gscs">
-        <h3>Cartões Ativos no GSCS</h3>
-        <div class="numero">
-            {{ total_gscs }}
-        </div>
-    </div>
-
-    <div class="indicador-gscs {% if diferenca > 0 %}alerta{% endif %}">
-        <h3>Cartões GSCS Não Cadastrados</h3>
-        <div class="numero">
-            {{ diferenca }}
-        </div>
-    </div>
-
-</div>
-
-<!-- LISTA DE CARTÕES FALTANTES -->
-
-{% if faltantes %}
-
-<div class="tabela-divergencias">
-
-    <h3>
-        Cartões ativos no GSCS não cadastrados no Inventário
-    </h3>
-
-    <p>
-        Foram identificados {{ diferenca }} cartões que precisam
-        ser verificados para cadastro no Inventário.
-    </p>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Número do Cartão</th>
-                <th>Situação</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            {% for numero in faltantes %}
-            <tr>
-                <td>{{ numero }}</td>
-                <td>Não cadastrado no Inventário</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
-</div>
-
-{% endif %}
-
-    <meta name='viewport' content='width=device-width, initial-scale=1'>
-    <link rel='stylesheet' href='/static/css/style.css'>
     <style>
         .container {
             max-width: 1100px;
             margin: 24px auto;
-            padding: 0 16px
+            padding: 0 16px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
         }
 
         .row {
             display: flex;
             gap: 16px;
-            flex-wrap: wrap
+            flex-wrap: wrap;
         }
 
         .col {
-            flex: 1 1 360px
+            flex: 1 1 360px;
+            min-width: 0;
         }
 
         .card {
-            border: 1px solid #eee;
-            padding: 12px;
-            border-radius: 6px
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        .card h3 {
+            margin-top: 0;
         }
 
         textarea {
             width: 100%;
-            min-height: 140px
+            min-height: 140px;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        select,
+        input[type="file"] {
+            padding: 8px;
+            max-width: 100%;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 16px
+            margin-top: 16px;
         }
 
         th,
         td {
             border: 1px solid #ddd;
-            padding: 8px
+            padding: 10px;
+            text-align: left;
         }
 
         th {
-            background: #f5f5f5;
-            text-align: left
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .tabela-responsiva {
+            width: 100%;
+            overflow-x: auto;
         }
 
         .flash {
             background: #eef8ff;
             border: 1px solid #b3dcff;
             color: #084b83;
-            padding: 8px 12px;
-            margin: 10px 0;
-            border-radius: 4px
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 6px;
         }
 
         .btn-danger {
             background: #c0392b;
-            color: #fff;
-            border: 0;
-            padding: 6px 10px
+            color: #ffffff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
         }
 
         .btn-primary {
             background: #1f2937;
-            color: #fff;
-            border: 0;
-            padding: 6px 10px
+            color: #ffffff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-danger:hover {
+            background: #922b21;
+        }
+
+        .btn-primary:hover {
+            background: #374151;
+        }
+
+        /* INDICADORES GSCS */
+
+        .resumo-gscs {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 24px 0;
+        }
+
+        .indicador-gscs {
+            flex: 1 1 220px;
+            min-width: 0;
+            padding: 22px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .indicador-gscs h3 {
+            font-size: 15px;
+            margin: 0 0 14px;
+            color: #334155;
+        }
+
+        .indicador-gscs .numero {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .indicador-gscs.sucesso {
+            background: #ecfdf5;
+            border-color: #86efac;
+        }
+
+        .indicador-gscs.sucesso .numero {
+            color: #15803d;
+        }
+
+        .indicador-gscs.alerta {
+            background: #fff1f2;
+            border-color: #fda4af;
+        }
+
+        .indicador-gscs.alerta .numero {
+            color: #dc2626;
+        }
+
+        /* DIVERGÊNCIAS */
+
+        .tabela-divergencias {
+            margin: 24px 0;
+            padding: 20px;
+            border: 1px solid #fbbf24;
+            border-radius: 10px;
+            background: #fffbeb;
+        }
+
+        .tabela-divergencias h3 {
+            color: #92400e;
+            margin-top: 0;
+        }
+
+        .tabela-divergencias p {
+            color: #78350f;
+        }
+
+        .tabela-divergencias table {
+            background: #ffffff;
+        }
+
+        .status-faltante {
+            color: #b91c1c;
+            font-weight: bold;
+        }
+
+        .sem-divergencias {
+            margin: 24px 0;
+            padding: 18px;
+            border: 1px solid #86efac;
+            border-radius: 10px;
+            background: #ecfdf5;
+            color: #166534;
+        }
+
+        .secao-titulo {
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #1e293b;
+        }
+
+        .contador-registros {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .indicador-gscs {
+                flex: 1 1 100%;
+            }
+
+            .indicador-gscs .numero {
+                font-size: 30px;
+            }
+
+            .container {
+                padding: 0 10px;
+            }
         }
     </style>
+
 </head>
 
-<body>{% include '_navbar.html' %}<div class='container'>
-        <h2>Cadastro de Cartões</h2>{% with msgs=get_flashed_messages() %}{% if msgs %}{% for m in msgs %}<div
-            class='flash'>{{ m }}</div>{% endfor %}{% endif %}{% endwith %}<div class='row'>
-            <div class='col'>
-                <div class='card'>
-                    <h3>Adicionar por Colagem</h3>
-                    <form method='POST'><textarea name='lista_cartoes'
-                            placeholder='Cole os números (1 por linha)'></textarea>
-                        <div style='margin:8px 0;'><label for='planta_colagem'>Planta</label><select name='planta'
-                                id='planta_colagem'>
-                                <option value='1412' {% if session.get('planta')=='1412' %}selected{% endif %}>1412
-                                </option>
-                                <option value='1420' {% if session.get('planta')=='1420' %}selected{% endif %}>1420
-                                </option>
-                            </select></div><button type='submit' class='btn-primary'>Cadastrar</button>
-                    </form>
+<body>
+
+    {% include '_navbar.html' %}
+
+    <div class="container">
+
+        <h2>Cadastro de Cartões</h2>
+
+        <!-- MENSAGENS DO SISTEMA -->
+
+        {% with msgs = get_flashed_messages() %}
+
+            {% if msgs %}
+
+                {% for m in msgs %}
+
+                    <div class="flash">
+                        {{ m }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- ======================================= -->
+        <!-- INDICADORES INVENTÁRIO X GSCS -->
+        <!-- ======================================= -->
+
+        <div class="resumo-gscs">
+
+            <!-- TOTAL INVENTÁRIO -->
+
+            <div class="indicador-gscs">
+
+                <h3>
+                    Cartões Cadastrados no Inventário
+                </h3>
+
+                <div class="numero">
+                    {{ total_inventario | default(0, true) }}
                 </div>
+
             </div>
-            <div class='col'>
-                <div class='card'>
-                    <h3>Importar Arquivo (CSV/XLSX)</h3>
-                    <form method='POST' enctype='multipart/form-data'><input type='file' name='file'
-                            accept='.csv,.xls,.xlsx'>
-                        <div style='margin:8px 0;'><label for='planta_arquivo'>Planta</label><select name='planta'
-                                id='planta_arquivo'>
-                                <option value='1412' {% if session.get('planta')=='1412' %}selected{% endif %}>1412
-                                </option>
-                                <option value='1420' {% if session.get('planta')=='1420' %}selected{% endif %}>1420
-                                </option>
-                            </select></div><button type='submit' class='btn-primary'>Importar</button>
-                    </form>
+
+
+            <!-- TOTAL GSCS -->
+
+            <div class="indicador-gscs">
+
+                <h3>
+                    Cartões Ativos no GSCS
+                </h3>
+
+                <div class="numero">
+                    {{ total_gscs | default(0, true) }}
                 </div>
+
             </div>
+
+
+            <!-- CARTÕES FALTANTES -->
+
+            <div class="indicador-gscs
+                {% if diferenca | default(0, true) > 0 %}
+                    alerta
+                {% else %}
+                    sucesso
+                {% endif %}
+            ">
+
+                <h3>
+                    Cartões GSCS Não Cadastrados
+                </h3>
+
+                <div class="numero">
+                    {{ diferenca | default(0, true) }}
+                </div>
+
+            </div>
+
         </div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Número</th>
-                    <th>Titular</th>
-                    <th>Status</th>
-                    <th>Último Inventário</th>
-                    <th>Usuário</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody>{% for c in cartoes %}<tr>
-                    <td>{{ c['numero'] }}</td>
-                    <td>{{ c['titular'] or '' }}</td>
-                    <td>{{ c['status'] or '' }}</td>
-                    <td>{{ c['ultimo_inventario'] or '' }}</td>
-                    <td>{{ c['usuario_inventario'] or '' }}</td>
-                    <td>{% if current_user.nivel=='Admin' %}<form method='POST' style='display:inline'
-                            onsubmit='return confirm("Excluir este cartão?");'><button class='btn-danger' name='excluir'
-                                value='{{ c[' id'] }}'>Excluir</button></form>{% else %}—{% endif %}</td>
-                </tr>{% endfor %}</tbody>
-        </table>
+
+
+        <!-- ======================================= -->
+        <!-- LISTA DE CARTÕES FALTANTES -->
+        <!-- ======================================= -->
+
+        {% if faltantes %}
+
+            <div class="tabela-divergencias">
+
+                <h3>
+                    Cartões Ativos no GSCS Não Cadastrados
+                </h3>
+
+                <p>
+                    Foram identificados
+                    <strong>{{ diferenca }}</strong>
+                    cartões ativos no GSCS que não estão
+                    cadastrados na base do Inventário.
+                </p>
+
+                <div class="tabela-responsiva">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Número do Cartão</th>
+                                <th>Situação</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for numero in faltantes %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ numero }}
+                                    </td>
+
+                                    <td class="status-faltante">
+                                        Não cadastrado no Inventário
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="sem-divergencias">
+
+                Nenhum cartão ativo no GSCS foi identificado
+                como ausente na base do Inventário.
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- ======================================= -->
+        <!-- CADASTRO DE CARTÕES -->
+        <!-- ======================================= -->
+
+        <h3 class="secao-titulo">
+            Adicionar Cartões
+        </h3>
+
+        <div class="row">
+
+            <!-- CADASTRO POR COLAGEM -->
+
+            <div class="col">
+
+                <div class="card">
+
+                    <h3>Adicionar por Colagem</h3>
+
+                    <form method="POST">
+
+                        <textarea
+                            name="lista_cartoes"
+                            placeholder="Cole os números dos cartões, um por linha"
+                        ></textarea>
+
+                        <div style="margin: 12px 0;">
+
+                            <label for="planta_colagem">
+                                Planta
+                            </label>
+
+                            <select
+                                name="planta"
+                                id="planta_colagem"
+                            >
+
+                                <option
+                                    value="1412"
+                                    {% if session.get('planta') == '1412' %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    1412
+                                </option>
+
+                                <option
+                                    value="1420"
+                                    {% if session.get('planta') == '1420' %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    1420
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="btn-primary"
+                        >
+                            Cadastrar
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            <!-- IMPORTAÇÃO CSV / EXCEL -->
+
+            <div class="col">
+
+                <div class="card">
+
+                    <h3>
+                        Importar Arquivo (CSV/XLSX)
+                    </h3>
+
+                    <form
+                        method="POST"
+                        enctype="multipart/form-data"
+                    >
+
+                        <input
+                            type="file"
+                            name="file"
+                            accept=".csv,.xls,.xlsx"
+                        >
+
+                        <div style="margin: 12px 0;">
+
+                            <label for="planta_arquivo">
+                                Planta
+                            </label>
+
+                            <select
+                                name="planta"
+                                id="planta_arquivo"
+                            >
+
+                                <option
+                                    value="1412"
+                                    {% if session.get('planta') == '1412' %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    1412
+                                </option>
+
+                                <option
+                                    value="1420"
+                                    {% if session.get('planta') == '1420' %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    1420
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="btn-primary"
+                        >
+                            Importar
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ======================================= -->
+        <!-- CARTÕES CADASTRADOS -->
+        <!-- ======================================= -->
+
+        <h3 class="secao-titulo">
+            Cartões Cadastrados no Sistema
+        </h3>
+
+        <div class="contador-registros">
+            Total de registros exibidos:
+            {{ cartoes | length }}
+        </div>
+
+        <div class="tabela-responsiva">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Número</th>
+                        <th>Titular</th>
+                        <th>Status</th>
+                        <th>Último Inventário</th>
+                        <th>Usuário</th>
+                        <th>Ações</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for c in cartoes %}
+
+                        <tr>
+
+                            <td>
+                                {{ c.numero }}
+                            </td>
+
+                            <td>
+                                {{ c.titular or '' }}
+                            </td>
+
+                            <td>
+                                {{ c.status or '' }}
+                            </td>
+
+                            <td>
+                                {{ c.ultimo_inventario or '' }}
+                            </td>
+
+                            <td>
+                                {{ c.usuario_inventario or '' }}
+                            </td>
+
+                            <td>
+
+                                {% if current_user.nivel == 'Admin' %}
+
+                                    <form
+                                        method="POST"
+                                        style="display:inline;"
+                                        onsubmit="return confirm('Excluir este cartão?');"
+                                    >
+
+                                        <button
+                                            type="submit"
+                                            class="btn-danger"
+                                            name="excluir"
+                                            value="{{ c.id }}"
+                                        >
+                                            Excluir
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    -
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="6" style="text-align:center;">
+
+                                Nenhum cartão cadastrado
+                                para esta planta.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
     </div>
+
 </body>
 
 </html>
