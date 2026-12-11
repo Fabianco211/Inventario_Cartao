@@ -4,6 +4,121 @@
 <head>
     <meta charset='utf-8'>
     <title>Cadastro de Cartões</title>
+    <!-- INDICADORES GSCS X INVENTÁRIO -->
+
+<style>
+    .resumo-gscs {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin: 20px 0;
+    }
+
+    .indicador-gscs {
+        flex: 1 1 200px;
+        padding: 20px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        text-align: center;
+    }
+
+    .indicador-gscs h3 {
+        font-size: 15px;
+        margin-bottom: 12px;
+        color: #334155;
+    }
+
+    .indicador-gscs .numero {
+        font-size: 32px;
+        font-weight: bold;
+        color: #2563eb;
+    }
+
+    .indicador-gscs.alerta {
+        background: #fff1f2;
+        border-color: #fda4af;
+    }
+
+    .indicador-gscs.alerta .numero {
+        color: #dc2626;
+    }
+
+    .tabela-divergencias {
+        margin-top: 20px;
+        padding: 15px;
+        border: 1px solid #fbbf24;
+        border-radius: 8px;
+        background: #fffbeb;
+    }
+
+    .tabela-divergencias h3 {
+        color: #92400e;
+    }
+</style>
+
+<div class="resumo-gscs">
+
+    <div class="indicador-gscs">
+        <h3>Cartões Cadastrados no Inventário</h3>
+        <div class="numero">
+            {{ total_inventario }}
+        </div>
+    </div>
+
+    <div class="indicador-gscs">
+        <h3>Cartões Ativos no GSCS</h3>
+        <div class="numero">
+            {{ total_gscs }}
+        </div>
+    </div>
+
+    <div class="indicador-gscs {% if diferenca > 0 %}alerta{% endif %}">
+        <h3>Cartões GSCS Não Cadastrados</h3>
+        <div class="numero">
+            {{ diferenca }}
+        </div>
+    </div>
+
+</div>
+
+<!-- LISTA DE CARTÕES FALTANTES -->
+
+{% if faltantes %}
+
+<div class="tabela-divergencias">
+
+    <h3>
+        Cartões ativos no GSCS não cadastrados no Inventário
+    </h3>
+
+    <p>
+        Foram identificados {{ diferenca }} cartões que precisam
+        ser verificados para cadastro no Inventário.
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Número do Cartão</th>
+                <th>Situação</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for numero in faltantes %}
+            <tr>
+                <td>{{ numero }}</td>
+                <td>Não cadastrado no Inventário</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endif %}
+
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <link rel='stylesheet' href='/static/css/style.css'>
     <style>
