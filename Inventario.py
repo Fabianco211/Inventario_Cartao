@@ -713,29 +713,71 @@ def alterar_senha():
 
     return render_template('alterar_senha.html')
 
+# ---------------- API IMPORTAÇÃO GSCS ----------------
+
 @app.route('/api/importar-gscs', methods=['POST'])
 def importar_gscs():
-    dados = request.get_json()
-    if not dados:
-        return {"erro": "Nenhum dado recebido"}, 400
-    CartaoGSCS.query.delete()
-    agora = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+    # Verificar chave de autenticação
+    import hmac
+
+    chave_esperada = os.getenv("GSCS_API_KEY")
+    chave_recebida = request.headers.get("X-API-KEY", "")
+
+    if not chave_esperada or not hmac.compare_digest(
+        chave_recebida,
+        chave_esperada
+    ):
+        return {"erro": "Não autorizado"}, 401
+
+    # Receber dados do GSCS
+    dados = request.get_json(silent=True)
+
+    if not isinstance(dados, list) or not dados:
+        return {"erro": "Nenhum dado válido recebido"}, 400
+
+    # Validar os números antes de alterar o banco
+    numeros = set()
+
     for item in dados:
-        numero = str(
-            item.get('Cartao', '')
-        ).strip()
-        if numero:
+
+        if not isinstance(item, dict):
+            return {"erro": "Formato de registro inválido"}, 400
+
+        numero = str(item.get("Cartao") or "").strip()
+
+        if not numero or not numero.isdigit():
+            return {"erro": "Número de cartão inválido"}, 400
+
+        numeros.add(numero)
+
+    agora = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+    try:
+        # Substituir a base GSCS em uma única transação
+        CartaoGSCS.query.delete()
+
+        for numero in numeros:
+
             novo = CartaoGSCS(
                 numero=numero,
-                status='Ativo',
+                status="Ativo",
                 data_importacao=agora
             )
+
             db.session.add(novo)
-    db.session.commit()
+
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Erro ao importar cartões GSCS")
+        return {"erro": "Falha ao atualizar a base GSCS"}, 500
+
     return {
         "sucesso": True,
-        "registros": len(dados)
-    }
+        "registros": len(numeros)
+    }, 200
 
 if __name__ == '__main__':
     app.run()
